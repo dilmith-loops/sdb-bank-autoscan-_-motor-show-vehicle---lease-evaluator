@@ -1,1 +1,0 @@
-globalThis.__RSC_MANIFEST=(globalThis.__RSC_MANIFEST||{});globalThis.__RSC_MANIFEST["/api/scan-vehicle/route"]={"moduleLoading":{"prefix":"/sampath/_next/"},"ssrModuleMapping":{},"edgeSSRModuleMapping":{},"clientModules":{},"entryCSSFiles":{"/Volumes/Dilmith Ext/sampath leasing/app/api/scan-vehicle/route":[]},"rscModuleMapping":{},"edgeRscModuleMapping":{}};

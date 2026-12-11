@@ -1,22 +1,12 @@
 ---
+# cPanel "Git Version Control" deployment for the Laravel app.
+# Copies the repository into the /sampath folder and installs PHP dependencies.
+# The compiled frontend (public/build) is committed, so no Node.js is needed.
 deployment:
   tasks:
-    # Ensure Node 20 is on PATH for any subprocesses
-    - export PATH=/opt/alt/alt-nodejs20/root/usr/bin:$PATH
-    # Deployment destination path for the Node.js application
     - export DEPLOYPATH=/home/${USER:-slmalzxh}/uat.loopsintegrated.co/sampath
     - /bin/mkdir -p $DEPLOYPATH
-    # Copy all application files to deployment path
-    - /bin/cp -R * $DEPLOYPATH
-    # Ensure dotfiles like .htaccess and .env are copied
-    - /bin/cp -f .htaccess $DEPLOYPATH 2>/dev/null || true
-    - /bin/cp -f .env $DEPLOYPATH 2>/dev/null || true
-    # Copy production .next build directory
-    - /bin/cp -R .next $DEPLOYPATH 2>/dev/null || true
-    # Ensure parent domain .htaccess routes /sampath to Passenger
-    - export PARENTPATH=/home/${USER:-slmalzxh}/uat.loopsintegrated.co
-    - grep -q "PassengerBaseURI.*sampath" $PARENTPATH/.htaccess 2>/dev/null || /bin/cat .htaccess >> $PARENTPATH/.htaccess 2>/dev/null || true
-    - /bin/mkdir -p $DEPLOYPATH/tmp
-    # Trigger CloudLinux Phusion Passenger restart
-    - /bin/touch $DEPLOYPATH/tmp/restart.txt
-
+    - /bin/cp -R app bootstrap config database public resources routes storage artisan composer.json composer.lock .htaccess $DEPLOYPATH/
+    # Install PHP dependencies when Composer is available on the server
+    - cd $DEPLOYPATH && (/opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction || composer install --no-dev --optimize-autoloader --no-interaction || true)
+    - cd $DEPLOYPATH && (php artisan optimize:clear || true)
