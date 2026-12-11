@@ -1,4 +1,4 @@
-// File: /Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator/app/page.tsx
+// File: /Volumes/Dilmith Ext/sampath leasing/app/page.tsx
 import * as entry from '../../../app/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

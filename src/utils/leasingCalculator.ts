@@ -1,5 +1,5 @@
 import { AmortizationYearRow, LeaseCalculation, UserProfile, VehicleInfo } from '../types';
-import { SDB_MOTOR_SHOW_CONFIG } from '../data/salaryRanges';
+import { SAMPATH_MOTOR_SHOW_CONFIG } from '../data/salaryRanges';
 
 export function formatLKR(amount: number, short = false): string {
   if (isNaN(amount) || amount === 0) return 'Rs. 0';
@@ -25,11 +25,11 @@ export interface CalculateLeaseOptions {
   userProfile?: UserProfile | null;
 }
 
-export function calculateSDBLease({
+export function calculateSampathLease({
   vehiclePrice,
   downPaymentPercent = 30,
   tenureYears = 5,
-  interestRate = SDB_MOTOR_SHOW_CONFIG.promoInterestRate,
+  interestRate = SAMPATH_MOTOR_SHOW_CONFIG.promoInterestRate,
   userProfile = null,
 }: CalculateLeaseOptions): LeaseCalculation {
   const downPaymentAmount = Math.round(vehiclePrice * (downPaymentPercent / 100));
@@ -84,7 +84,7 @@ export function calculateSDBLease({
   let status: 'AFFORDABLE' | 'STRETCH' | 'EXCEEDS_BUDGET' = 'AFFORDABLE';
   let debtBurdenRatio = 0;
   let maxRecommendedInstallment = 0;
-  let message = 'Estimated installment calculated with SDB Motor Show promotional rate.';
+  let message = 'Estimated installment calculated with Sampath Motor Show promotional rate.';
   const tips: string[] = [];
 
   if (userProfile && !userProfile.isGuest && userProfile.salaryRange) {
@@ -96,8 +96,8 @@ export function calculateSDBLease({
 
     if (monthlyInstallment <= userTargetInstallment && debtBurdenRatio <= 35) {
       status = 'AFFORDABLE';
-      message = `Excellent match! At ${debtBurdenRatio}% of your net salary, this installment is well within safe banking limits (SDB Bank allows up to 40%).`;
-      tips.push('Eligible for SDB Express 30-Minute Motor Show approval.');
+      message = `Excellent match! At ${debtBurdenRatio}% of your net salary, this installment is well within safe banking limits (Sampath Bank allows up to 40%).`;
+      tips.push('Eligible for Sampath Express 30-Minute Motor Show approval.');
       tips.push('0% document handling charges under the Motor Show pavilion promo.');
     } else if (monthlyInstallment <= maxRecommendedInstallment || debtBurdenRatio <= 45) {
       status = 'STRETCH';
@@ -114,7 +114,7 @@ export function calculateSDBLease({
       message = `Monthly rental of ${formatLKR(monthlyInstallment)} represents ${debtBurdenRatio}% of current income profile (exceeds recommended 40% CBSL threshold).`;
       tips.push('Consider a certified pre-owned or lower trim of this model.');
       tips.push('Opt for maximum 7-year tenure to lower monthly commitment.');
-      tips.push('Speak with SDB Bank booth specialists regarding customized balloon payment settlement plans.');
+      tips.push('Speak with Sampath Bank booth specialists regarding customized balloon payment settlement plans.');
     }
   } else {
     // Guest mode general feedback
@@ -154,7 +154,7 @@ export function generatePreApprovalCertificate(
   const validUntil = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days validity
 
   return {
-    certificateId: `SDB-MS25-${randomSuffix}`,
+    certificateId: `SMP-MS25-${randomSuffix}`,
     applicantName: userProfile.name || 'Motor Show Guest',
     applicantPhone: userProfile.phone || 'Not provided',
     vehicleName: `${vehicle.make} ${vehicle.model} (${vehicle.variantTrim})`,

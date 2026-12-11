@@ -29,12 +29,16 @@ export async function POST(req: Request) {
       );
     }
 
+    // Shared hosting (LiteSpeed/Passenger) kills the whole connection with its own
+    // "Request Timeout" page well before maxDuration is reached, so each Gemini call
+    // must be capped hard rather than allowed to run long or be retried in place.
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
         headers: {
           'User-Agent': 'aistudio-build',
         },
+        timeout: 25000,
       },
     });
 
@@ -42,7 +46,7 @@ export async function POST(req: Request) {
     const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
 
     const promptText = `
-You are an expert Senior Automotive Inspector and Valuation Appraiser for SDB Bank (SANASA Development Bank PLC) in Sri Lanka, operating at a major Motor Show exhibition in Colombo.
+You are an expert Senior Automotive Inspector and Valuation Appraiser for Sampath Bank PLC in Sri Lanka, operating at a major Motor Show exhibition in Colombo.
 Examine this vehicle photo in detail.
 
 Your task:
@@ -89,19 +93,23 @@ Return STRICT JSON complying with this exact structure:
   "sriLankaContext": {
     "partsAvailability": "Very High (Islandwide)" | "Good" | "Moderate" | "Special Order",
     "resaleValueTrend": "Exceptional (High Demand)" | "Stable" | "Depreciating" | "Niche Market",
-    "recommendation": "string (expert advice on running this car in Sri Lanka, road suitability, and SDB Bank financing suitability)"
+    "recommendation": "string (expert advice on running this car in Sri Lanka, road suitability, and Sampath Bank financing suitability)"
   }
 }
 `;
 
     let vehicleData;
+    // Only two models, one attempt each: the host's proxy timeout kills the whole
+    // connection well before retries + multiple models would finish, so total worst-case
+    // time must stay well under ~50s (2 models x 25s hard cap each).
     const candidateModels = [
       process.env.GEMINI_MODEL,
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
+      'gemini-flash-latest',
       'gemini-3.8-flash',
     ].filter(Boolean) as string[];
+
+    const isAuthError = (err: any) =>
+      err?.message?.includes('API key') || err?.status === 401 || err?.status === 403;
 
     let lastError: any = null;
 
@@ -135,9 +143,9 @@ Return STRICT JSON complying with this exact structure:
       } catch (err: any) {
         lastError = err;
         console.warn(`Gemini attempt with model ${model} failed:`, err?.message);
-        // If it's an authentication error, don't keep trying models
-        if (err?.message?.includes('API key') || err?.status === 401 || err?.status === 403) {
-          break;
+
+        if (isAuthError(err)) {
+          break; // Don't keep trying models on auth errors
         }
       }
     }

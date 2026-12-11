@@ -9,7 +9,7 @@ self.__SERVER_FILES_MANIFEST={
     "typedRoutes": false,
     "distDir": ".next",
     "cleanDistDir": true,
-    "assetPrefix": "/sdb",
+    "assetPrefix": "/sampath",
     "cacheMaxMemorySize": 52428800,
     "configOrigin": "next.config.ts",
     "useFileSystemPublicRoutes": true,
@@ -43,7 +43,7 @@ self.__SERVER_FILES_MANIFEST={
         256,
         384
       ],
-      "path": "/sdb/_next/image",
+      "path": "/sampath/_next/image",
       "loader": "default",
       "loaderFile": "",
       "domains": [],
@@ -78,7 +78,7 @@ self.__SERVER_FILES_MANIFEST={
       "maxInactiveAge": 60000,
       "pagesBufferLength": 5
     },
-    "basePath": "/sdb",
+    "basePath": "/sampath",
     "sassOptions": {},
     "trailingSlash": false,
     "i18n": null,
@@ -105,7 +105,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator",
+    "outputFileTracingRoot": "/Volumes/Dilmith Ext/sampath leasing",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -334,14 +334,14 @@ self.__SERVER_FILES_MANIFEST={
     "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
-    "repoRoot": "/Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator",
+    "repoRoot": "/Volumes/Dilmith Ext/sampath leasing",
     "turbopack": {
-      "root": "/Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator"
+      "root": "/Volumes/Dilmith Ext/sampath leasing"
     },
     "distDirRoot": ".next",
     "supportsImmutableAssets": false
   },
-  "appDir": "/Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator",
+  "appDir": "/Volumes/Dilmith Ext/sampath leasing",
   "relativeAppDir": "",
   "files": [
     ".next/package.json",

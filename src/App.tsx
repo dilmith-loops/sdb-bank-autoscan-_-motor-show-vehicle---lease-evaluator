@@ -6,8 +6,8 @@
 import React, { useState, useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { UserProfile, VehicleScanRecord, VehicleInfo } from './types';
-import { SALARY_RANGES, SDB_MOTOR_SHOW_CONFIG } from './data/salaryRanges';
-import { calculateSDBLease } from './utils/leasingCalculator';
+import { SALARY_RANGES, SAMPATH_MOTOR_SHOW_CONFIG } from './data/salaryRanges';
+import { calculateSampathLease } from './utils/leasingCalculator';
 import { withBasePath } from './utils/basePath';
 import { Header } from './components/Header';
 import { ScannerView } from './components/ScannerView';
@@ -16,10 +16,8 @@ import { VehicleResultModal } from './components/VehicleResultModal';
 import { PreApprovalPassModal } from './components/PreApprovalPassModal';
 import { SavedScansModal } from './components/SavedScansModal';
 import { PavilionModal } from './components/PavilionModal';
-import { SDBLogo } from './components/SDBLogo';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import {
-  Sparkles,
   Camera,
   Coins,
   ShieldCheck,
@@ -30,6 +28,8 @@ import {
   ChevronRight,
   TrendingUp,
   FileCheck,
+  User,
+  Sparkles,
 } from 'lucide-react';
 
 const STORAGE_KEYS = {
@@ -78,19 +78,28 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [currentScan, setCurrentScan] = useState<VehicleScanRecord | null>(null);
 
+  const scannerSectionRef = React.useRef<HTMLDivElement>(null);
+  const scrollToScanner = () => {
+    scannerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   // Modals state
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isResultModalOpen, setIsResultModalOpen] = useState(false);
   const [isPreApprovalModalOpen, setIsPreApprovalModalOpen] = useState(false);
   const [isSavedScansModalOpen, setIsSavedScansModalOpen] = useState(false);
   const [isPavilionModalOpen, setIsPavilionModalOpen] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+  // Onboarding screen: default to false on SSR to prevent always rendering on page load,
+  // then check localStorage after client mounts.
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
+  useEffect(() => {
     try {
-      return !localStorage.getItem('sdb_onboarding_seen');
-    } catch {
-      return true;
-    }
-  });
+      if (!localStorage.getItem('sdb_onboarding_seen')) {
+        setShowOnboarding(true);
+      }
+    } catch {}
+  }, []);
 
   const handleOnboardingFinish = (registeredName?: string) => {
     if (registeredName && registeredName.trim()) {
@@ -209,11 +218,11 @@ export default function App() {
       }
 
       // Calculate initial lease
-      const initialLease = calculateSDBLease({
+      const initialLease = calculateSampathLease({
         vehiclePrice: vehicleData.estimatedMarketValueLKR.avg,
         downPaymentPercent: 30,
         tenureYears: 5,
-        interestRate: SDB_MOTOR_SHOW_CONFIG.promoInterestRate,
+        interestRate: SAMPATH_MOTOR_SHOW_CONFIG.promoInterestRate,
         userProfile,
       });
 
@@ -274,7 +283,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+    <div className="app-min-h app-shell-bg text-neutral-900 flex flex-col font-sans relative">
+      <div className="app-shell-grid" />
+
       {/* Onboarding Screen — shown once per browser; AnimatePresence here
            ensures the exit animation completes before unmounting */}
       <AnimatePresence>
@@ -289,54 +300,13 @@ export default function App() {
         totalSavedScans={savedScans.length}
         onOpenProfile={() => setIsProfileModalOpen(true)}
         onOpenSavedScans={() => setIsSavedScansModalOpen(true)}
-        onOpenPavilionInfo={() => setIsPavilionModalOpen(true)}
         onLogout={handleLogout}
       />
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-6">
-        {/* Motor Show Event Headline Banner */}
-        <section className="bg-gradient-to-br from-[#005f9e] via-[#0077c8] to-[#0284c7] rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
-          <div className="absolute -right-8 -bottom-8 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 max-w-xl space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/90 text-slate-950 text-[11px] font-black uppercase tracking-wider shadow-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Colombo Motor Show Event Edition</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold font-heading tracking-tight leading-tight">
-              Instant AI Vehicle Valuation & SDB Leasing Evaluator
-            </h1>
-
-            <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              Scan any vehicle anywhere in the exhibition hall. AutoScan AI inspects condition, estimates prevailing Sri Lankan market price in LKR, and calculates your personalized monthly lease rental.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-              <button
-                type="button"
-                onClick={() => setIsPavilionModalOpen(true)}
-                className="bg-white hover:bg-slate-100 text-[#0077c8] font-bold px-4 py-2 rounded-xl shadow-xs transition-transform active:scale-95 flex items-center gap-1.5"
-              >
-                <MapPin className="w-4 h-4 text-amber-500" />
-                <span>Visit SDB Booth A-04</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsProfileModalOpen(true)}
-                className="bg-white/15 hover:bg-white/25 text-white font-semibold px-4 py-2 rounded-xl backdrop-blur-xs transition-colors flex items-center gap-1.5"
-              >
-                <span>{userProfile.isGuest ? 'Set Financial Profile' : 'Edit Profile'}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Scanner Viewport Section */}
-        <section className="space-y-3">
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28 space-y-6">
+        {/* Scanner Viewport Section - Primary Hero */}
+        <section ref={scannerSectionRef} className="space-y-3 scroll-mt-20">
           <ScannerView
             onScanImage={handleScanImage}
             isAnalyzing={isAnalyzing}
@@ -345,64 +315,104 @@ export default function App() {
           />
         </section>
 
-        {/* How SDB AutoScan Works - Quick 3-Step Card */}
-        <section className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
-            How It Works at the Motor Show
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0077c8] font-black flex items-center justify-center shrink-0 border border-blue-200 text-sm">
-                1
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900">Scan 3 Free Cars</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Start scanning immediately without entering any financial data in guest mode.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0077c8] font-black flex items-center justify-center shrink-0 border border-blue-200 text-sm">
-                2
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900">AI Valuation & Condition</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  AutoScan AI verifies paint, body gaps, fuel economy, and Sri Lanka market price (Ikman/Riyasewana).
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0077c8] font-black flex items-center justify-center shrink-0 border border-blue-200 text-sm">
-                3
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900">Fast-Track Lease Approval</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Generate your Pre-Approval Pass and claim 13.25% p.a. promo rates at Booth A-04!
-                </p>
-              </div>
+        {/* Motor Show headline banner — bright brand gradient */}
+        <section className="relative overflow-hidden rounded-3xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#f58a2e] via-[#f37c1e] to-[#d4610c] shadow-[0_20px_50px_-20px_rgba(243,124,30,0.6)]">
+          <div className="absolute inset-0 opacity-[0.18] bg-[linear-gradient(rgba(255,255,255,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.5)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_70%_90%_at_100%_0%,black,transparent_70%)]" />
+          <img
+            src={withBasePath('/sampath-emblem.png')}
+            alt=""
+            aria-hidden="true"
+            className="absolute -right-12 -bottom-10 w-52 sm:w-64 opacity-[0.16] brightness-0 invert pointer-events-none select-none"
+          />
+          <div className="relative z-10 max-w-xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+              <Sparkles className="w-3 h-3" /> Motor Show Edition
+            </span>
+            <h1 className="text-[26px] sm:text-3xl font-extrabold font-heading tracking-tight leading-[1.1]">
+              Your Dream Car.
+              <br />
+              Just a Snap Away.
+            </h1>
+            <p className="text-[13px] sm:text-sm text-white/90 leading-relaxed max-w-sm">
+              Sampath Bank&apos;s AI-powered way to discover, value and finance the cars you love.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-[#d4610c] text-[11px] font-bold shadow-sm">
+                <TrendingUp className="w-3.5 h-3.5" /> {SAMPATH_MOTOR_SHOW_CONFIG.promoInterestRate}% p.a. promo rate
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-[11px] font-semibold">
+                <MapPin className="w-3.5 h-3.5" /> Booth A-04
+              </span>
             </div>
           </div>
         </section>
 
+        {/* Guest Mode Reminder Banner */}
+        {isGuest && (
+          <button
+            type="button"
+            onClick={() => setIsProfileModalOpen(true)}
+            className="w-full text-left glass p-4 rounded-2xl flex items-center justify-between gap-3 transition-all hover:border-[#fbd9bb] active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#fff1e4] text-[#e2660b] flex items-center justify-center shrink-0">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-neutral-900">You&apos;re browsing as a guest</div>
+                <div className="text-xs text-neutral-500 leading-snug">
+                  Add your profile to unlock personalised lease pre-approvals.
+                </div>
+              </div>
+            </div>
+            <span className="flex items-center gap-0.5 text-xs font-bold text-[#e2660b] shrink-0">
+              Add <ChevronRight className="w-4 h-4" />
+            </span>
+          </button>
+        )}
+
+        {/* How it works */}
+        <section className="glass rounded-3xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-neutral-900">How it works</h3>
+            <span className="text-[11px] font-medium text-neutral-400">3 quick steps</span>
+          </div>
+
+          <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { icon: Camera, title: 'Snap a car', body: 'Point your camera at any vehicle on the show floor — no sign-up needed.' },
+              { icon: TrendingUp, title: 'Get the value', body: 'AI checks condition and Sri Lankan market price from Ikman & Riyasewana.' },
+              { icon: FileCheck, title: 'Fast-track your lease', body: `Get a Pre-Approval Pass and claim ${SAMPATH_MOTOR_SHOW_CONFIG.promoInterestRate}% p.a. at Booth A-04.` },
+            ].map((step, i) => (
+              <li key={step.title} className="flex items-start gap-3 p-3 rounded-2xl glass-tile">
+                <div className="relative w-10 h-10 rounded-xl bg-white border border-[#fbd9bb] text-[#e2660b] flex items-center justify-center shrink-0 shadow-sm">
+                  <step.icon className="w-5 h-5" />
+                  <span className="absolute -top-1.5 -left-1.5 w-4.5 h-4.5 min-w-[18px] min-h-[18px] rounded-full bg-[#f37c1e] text-white text-[10px] font-bold flex items-center justify-center">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="space-y-0.5">
+                  <h4 className="text-[13px] font-bold text-neutral-900">{step.title}</h4>
+                  <p className="text-xs text-neutral-500 leading-relaxed">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* Saved Scans Preview if any */}
         {savedScans.length > 0 && (
-          <section className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+          <section className="glass rounded-2xl p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-blue-50 text-[#0077c8]">
+              <div className="w-10 h-10 rounded-xl bg-[#fff1e4] text-[#e2660b] flex items-center justify-center shrink-0">
                 <Bookmark className="w-5 h-5 fill-current" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">
-                  {savedScans.length} Saved Exhibition Vehicle{savedScans.length > 1 ? 's' : ''}
+                <div className="text-sm font-bold text-neutral-900">
+                  {savedScans.length} saved vehicle{savedScans.length > 1 ? 's' : ''}
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Compare specs and monthly lease rentals side-by-side
+                <div className="text-xs text-neutral-500">
+                  Compare specs and monthly rentals side-by-side
                 </div>
               </div>
             </div>
@@ -410,27 +420,45 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSavedScansModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0077c8] text-white text-xs font-semibold hover:bg-[#005f9e] transition-colors"
+              className="btn-primary flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-transform"
             >
-              <span>Compare Scans</span>
+              <span>Compare</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </section>
         )}
       </main>
 
-      {/* Footer with SDB Bank PLC official info */}
-      <footer className="mt-8 border-t border-slate-200/80 bg-white py-6 px-4">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-3">
-            <SDBLogo size="sm" showSubtitle={true} />
-          </div>
-
-          <div className="text-center sm:text-right text-[11px] text-slate-400">
-            <div>Colombo International Motor Show 2025/2026 • Official Financial Services Partner</div>
-          </div>
+      {/* Fixed bottom app navigation */}
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-[#ebe5de] shadow-[0_-8px_30px_-18px_rgba(28,25,23,0.25)] safe-bottom">
+        <div className="max-w-md mx-auto grid grid-cols-4 items-center px-2 py-1.5">
+          {[
+            { label: 'Scan', icon: Camera, onClick: scrollToScanner, active: true },
+            { label: 'Saved', icon: Bookmark, onClick: () => setIsSavedScansModalOpen(true), badge: savedScans.length },
+            { label: 'Booth A-04', icon: MapPin, onClick: () => setIsPavilionModalOpen(true) },
+            { label: userProfile.isGuest ? 'Guest' : 'Profile', icon: User, onClick: () => setIsProfileModalOpen(true) },
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={item.onClick}
+              className={`relative flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[11px] font-semibold transition-colors active:scale-95 ${
+                item.active ? 'text-[#e2660b]' : 'text-neutral-500 hover:text-neutral-800'
+              }`}
+            >
+              <div className={`relative p-2 rounded-xl ${item.active ? 'bg-[#fff1e4]' : ''}`}>
+                <item.icon className="w-5 h-5" />
+                {Boolean(item.badge) && (
+                  <span className="absolute top-0.5 right-0.5 bg-[#f37c1e] text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center ring-2 ring-white">
+                    {item.badge}
+                  </span>
+                )}
+              </div>
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>
-      </footer>
+      </nav>
 
       {/* Modals */}
       <ProfileModal
@@ -489,14 +517,14 @@ export default function App() {
 
       {/* Floating Notification Toast */}
       {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-2xl border border-slate-700/80 backdrop-blur-md flex items-center justify-between gap-3 text-xs animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-neutral-900/95 text-white p-3.5 rounded-2xl shadow-2xl border border-neutral-700/80 backdrop-blur-md flex items-center justify-between gap-3 text-xs animate-in fade-in slide-in-from-top-4">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
             <p className="leading-snug">{toastMessage}</p>
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-white font-bold p-1 shrink-0"
+            className="text-neutral-400 hover:text-white font-bold p-1 shrink-0"
           >
             ✕
           </button>

@@ -4,6 +4,7 @@
   "/api/health/route": "/api/health",
   "/favicon.ico/route": "/favicon.ico",
   "/icon.png/route": "/icon.png",
-  "/page": "/",
-  "/api/scan-vehicle/route": "/api/scan-vehicle"
+  "/manifest.webmanifest/route": "/manifest.webmanifest",
+  "/api/scan-vehicle/route": "/api/scan-vehicle",
+  "/page": "/"
 }

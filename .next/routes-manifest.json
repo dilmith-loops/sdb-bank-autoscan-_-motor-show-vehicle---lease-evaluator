@@ -3,16 +3,16 @@
   "pages404": true,
   "appType": "app",
   "caseSensitive": false,
-  "basePath": "/sdb",
+  "basePath": "/sampath",
   "redirects": [
     {
-      "source": "/sdb/",
-      "destination": "/sdb",
+      "source": "/sampath/",
+      "destination": "/sampath",
       "basePath": false,
       "internal": true,
       "priority": true,
       "statusCode": 308,
-      "regex": "^/sdb/$"
+      "regex": "^/sampath/$"
     },
     {
       "source": "/:path+/",
@@ -73,6 +73,12 @@
       "regex": "^/icon\\.png(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/icon\\.png(?:/)?$"
+    },
+    {
+      "page": "/manifest.webmanifest",
+      "regex": "^/manifest\\.webmanifest(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/manifest\\.webmanifest(?:/)?$"
     }
   ],
   "dataRoutes": [],

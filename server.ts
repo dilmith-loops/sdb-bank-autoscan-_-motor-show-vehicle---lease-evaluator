@@ -33,7 +33,7 @@ const ai = new GoogleGenAI({
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'SDB Bank AutoScan Backend',
+    service: 'Sampath Bank AutoScan Backend',
     timestamp: new Date().toISOString(),
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
   });
@@ -55,7 +55,7 @@ app.post('/api/scan-vehicle', async (req, res) => {
     const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
 
     const promptText = `
-You are an expert Senior Automotive Inspector and Valuation Appraiser for SDB Bank (SANASA Development Bank PLC) in Sri Lanka, operating at a major Motor Show exhibition in Colombo.
+You are an expert Senior Automotive Inspector and Valuation Appraiser for Sampath Bank PLC in Sri Lanka, operating at a major Motor Show exhibition in Colombo.
 Examine this vehicle photo in detail.
 
 Your task:
@@ -102,7 +102,7 @@ Return STRICT JSON complying with this exact structure:
   "sriLankaContext": {
     "partsAvailability": "Very High (Islandwide)" | "Good" | "Moderate" | "Special Order",
     "resaleValueTrend": "Exceptional (High Demand)" | "Stable" | "Depreciating" | "Niche Market",
-    "recommendation": "string (expert advice on running this car in Sri Lanka, road suitability, and SDB Bank financing suitability)"
+    "recommendation": "string (expert advice on running this car in Sri Lanka, road suitability, and Sampath Bank financing suitability)"
   }
 }
 `;
@@ -174,7 +174,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`SDB Bank AutoScan server running on port ${PORT} (NODE_ENV=${process.env.NODE_ENV || 'development'})`);
+    console.log(`Sampath Bank AutoScan server running on port ${PORT} (NODE_ENV=${process.env.NODE_ENV || 'development'})`);
   });
 }
 

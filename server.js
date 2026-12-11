@@ -35,7 +35,7 @@ try {
 
 // Ensure default basePath is set
 if (!process.env.NEXT_PUBLIC_BASE_PATH) {
-  process.env.NEXT_PUBLIC_BASE_PATH = '/sdb';
+  process.env.NEXT_PUBLIC_BASE_PATH = '/sampath';
 }
 
 // Global exception guards to prevent worker death
@@ -94,12 +94,12 @@ function tryServeStatic(req, res) {
   const urlPath = (req.url || '').split('?')[0];
   if (!urlPath.includes('/_next/static/')) return false;
 
-  const relStatic = urlPath.replace(/^(\/sdb)?\/_next\/static\//, '');
+  const relStatic = urlPath.replace(/^(\/sampath)?\/_next\/static\//, '');
   let filePath = path.join(__dirname, '.next', 'static', relStatic);
 
-  // If exact file exists, serve it
+  // If exact file does not exist, try smart hash fallbacks for cached clients
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    // Special fallback for webpack runtime chunks (webpack-*.js)
+    // Fallback for webpack runtime chunks (webpack-*.js)
     if (relStatic.startsWith('chunks/webpack-')) {
       const chunksDir = path.join(__dirname, '.next', 'static', 'chunks');
       if (fs.existsSync(chunksDir)) {
@@ -110,6 +110,47 @@ function tryServeStatic(req, res) {
         }
       }
     }
+    // Fallback for main CSS bundle (css/*.css)
+    else if (relStatic.startsWith('css/')) {
+      const cssDir = path.join(__dirname, '.next', 'static', 'css');
+      if (fs.existsSync(cssDir)) {
+        const files = fs.readdirSync(cssDir);
+        const activeCss = files.find((f) => f.endsWith('.css'));
+        if (activeCss) {
+          filePath = path.join(cssDir, activeCss);
+        }
+      }
+    }
+    // Fallback for page chunks (chunks/app/page-*.js)
+    else if (relStatic.startsWith('chunks/app/page-')) {
+      const appChunksDir = path.join(__dirname, '.next', 'static', 'chunks', 'app');
+      if (fs.existsSync(appChunksDir)) {
+        const files = fs.readdirSync(appChunksDir);
+        const activePage = files.find((f) => f.startsWith('page-') && f.endsWith('.js'));
+        if (activePage) {
+          filePath = path.join(appChunksDir, activePage);
+        }
+      }
+    }
+    // Fallback for layout chunks (chunks/app/layout-*.js)
+    else if (relStatic.startsWith('chunks/app/layout-')) {
+      const appChunksDir = path.join(__dirname, '.next', 'static', 'chunks', 'app');
+      if (fs.existsSync(appChunksDir)) {
+        const files = fs.readdirSync(appChunksDir);
+        const activeLayout = files.find((f) => f.startsWith('layout-') && f.endsWith('.js'));
+        if (activeLayout) {
+          filePath = path.join(appChunksDir, activeLayout);
+        }
+      }
+    }
+  }
+
+  // If still not found, return 404 cleanly instead of falling through to 500
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain');
+    res.end('Static asset not found');
+    return true;
   }
 
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
@@ -177,8 +218,8 @@ app
     });
 
     server.listen(port, () => {
-      console.log(`> SDB AutoScan production server ready on port/socket: ${port}`);
-      console.log(`> Accessible under base path: /sdb`);
+      console.log(`> Sampath AutoScan production server ready on port/socket: ${port}`);
+      console.log(`> Accessible under base path: /sampath`);
     });
   })
   .catch((err) => {
@@ -199,7 +240,7 @@ app
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SDB AutoScan - Server Initializing</title>
+  <title>Sampath AutoScan - Server Initializing</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     * { box-sizing: border-box; }
@@ -208,9 +249,9 @@ app
     h1 { color: #f59e0b; font-size: 22px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
     p { color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 8px 0; }
     pre { background: #070d1e; border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; padding: 14px; border-radius: 8px; font-size: 13px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
-    .steps { background: rgba(0, 114, 188, 0.08); border-left: 3px solid #0072BC; padding: 12px 16px; border-radius: 4px; margin-top: 16px; }
+    .steps { background: rgba(243, 124, 30, 0.08); border-left: 3px solid #f37c1e; padding: 12px 16px; border-radius: 4px; margin-top: 16px; }
     .steps li { margin: 6px 0; color: #cbd5e1; font-size: 13px; }
-    code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; color: #38bdf8; font-size: 12px; }
+    code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; color: #ffa552; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -219,10 +260,10 @@ app
     <p>Next.js server could not start automatically. The error encountered was:</p>
     <pre>${err && err.message ? err.message : String(err)}</pre>
     <div class="steps">
-      <p style="color:#38bdf8;font-weight:600;margin:0 0 6px;">How to resolve on cPanel:</p>
+      <p style="color:#ffa552;font-weight:600;margin:0 0 6px;">How to resolve on cPanel:</p>
       <ol style="margin:0;padding-left:18px;">
         <li>Open <strong>Terminal</strong> in cPanel and navigate to this folder:
-          <br><code>cd /home/slmalzxh/uat.loopsintegrated.co/sdb</code>
+          <br><code>cd /home/slmalzxh/uat.loopsintegrated.co/sampath</code>
         </li>
         <li>Build the production package:
           <br><code>npm run build</code>

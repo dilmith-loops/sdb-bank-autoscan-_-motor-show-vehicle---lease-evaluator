@@ -104,34 +104,9 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Guest scan reminder banner */}
-      {isGuest && (
-        <div
-          onClick={onOpenProfile}
-          className="p-3 rounded-2xl flex items-center justify-between gap-3 text-xs border cursor-pointer transition-all bg-gradient-to-r from-blue-50 to-amber-50/60 border-blue-200/80 hover:border-[#0077c8]"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-[#0077c8] text-white">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="font-bold text-slate-800">Guest Mode: Unlimited Vehicle Scans</div>
-              <div className="text-[11px] text-slate-500">
-                Scan any car now. Complete your financial profile anytime for lease pre-approvals.
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 text-[11px] font-bold text-[#0077c8] shrink-0">
-            <span>Add Profile</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </div>
-        </div>
-      )}
-
       {/* Main Viewfinder Card */}
       <div
-        className={`relative bg-slate-950 rounded-3xl overflow-hidden shadow-xl border border-slate-800 ${
+        className={`relative rounded-3xl overflow-hidden ${cameraActive ? 'bg-neutral-950' : 'bg-white'} border border-[#ebe5de] glow-brand ${
           cameraActive
             ? 'aspect-[4/3] sm:aspect-[16/10] max-h-[460px]'
             : 'min-h-[340px] sm:min-h-[380px]'
@@ -147,46 +122,58 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
 
         {/* Camera inactive / placeholder screen */}
         {!cameraActive && (
-          <div className="w-full h-full bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 flex flex-col items-center justify-center py-7 px-5 sm:p-7 text-center text-white">
-            <div className="relative mb-3 sm:mb-4">
-              <div className="w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-[#0077c8] animate-pulse">
-                <Car className="w-7 h-7 sm:w-9 sm:h-9 text-[#0077c8]" />
+          <div className="relative w-full h-full bg-gradient-to-b from-white via-[#fffaf5] to-[#fff3e8] flex flex-col items-center justify-center py-8 px-5 sm:p-8 text-center overflow-hidden">
+            {/* Viewfinder framing: soft grid + corner brackets */}
+            <div className="absolute inset-0 viewfinder-grid pointer-events-none" />
+            <div className="absolute inset-4 pointer-events-none">
+              {['top-0 left-0 border-t-2 border-l-2 rounded-tl-2xl', 'top-0 right-0 border-t-2 border-r-2 rounded-tr-2xl', 'bottom-0 left-0 border-b-2 border-l-2 rounded-bl-2xl', 'bottom-0 right-0 border-b-2 border-r-2 rounded-br-2xl'].map((c) => (
+                <span key={c} className={`absolute w-7 h-7 border-[#f37c1e]/60 ${c}`} />
+              ))}
+            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full bg-[#f37c1e]/10 blur-[60px] pointer-events-none" />
+
+            <div className="relative mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-white border border-[#fbd9bb] shadow-[0_10px_30px_-12px_rgba(243,124,30,0.5)] flex items-center justify-center animate-pulse-glow">
+                <Car className="w-8 h-8 text-[#f37c1e]" />
               </div>
-              <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-amber-400 text-slate-950">
+              <div className="absolute -bottom-1.5 -right-1.5 p-1 rounded-full bg-[#f37c1e] text-white ring-2 ring-white">
                 <Sparkles className="w-3 h-3" />
               </div>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold font-heading mb-1 text-slate-100">
-              SDB Bank AI Vehicle Scanner
+            <span className="relative text-[10px] font-bold uppercase tracking-[0.16em] text-[#e2660b] mb-1">
+              AI Vehicle Scanner
+            </span>
+            <h3 className="relative text-lg sm:text-xl font-bold font-heading mb-1.5 text-neutral-900">
+              Scan any car on the show floor
             </h3>
-            <p className="text-[11px] sm:text-xs text-slate-400 max-w-xs sm:max-w-sm mb-4 sm:mb-5 leading-relaxed">
-              Point your phone camera at any car at the Motor Show to verify specs, condition, Sri Lankan market value, and personalized SDB lease rentals.
+            <p className="relative text-[13px] text-neutral-500 max-w-xs sm:max-w-sm mb-5 leading-relaxed">
+              Get specs, condition, Sri Lankan market value and your estimated Sampath lease in seconds.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-xs sm:max-w-none">
+            <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-xs sm:max-w-none">
               <button
                 type="button"
                 onClick={() => startCamera('environment')}
-                className="flex items-center justify-center gap-2 bg-[#0077c8] hover:bg-[#005f9e] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-lg transition-transform active:scale-95"
+                className="btn-primary flex items-center justify-center gap-2 text-sm font-bold py-3 px-5 rounded-2xl transition-transform active:scale-95"
               >
-                <Camera className="w-4 h-4" />
-                <span>Launch Live Camera</span>
+                <Camera className="w-4.5 h-4.5" />
+                <span>Open Camera</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-4 rounded-xl border border-slate-700 transition-colors"
+                className="btn-secondary flex items-center justify-center gap-2 text-sm font-semibold py-3 px-5 rounded-2xl transition-colors"
               >
-                <Upload className="w-4 h-4" />
-                <span>Upload Vehicle Photo</span>
+                <Upload className="w-4.5 h-4.5" />
+                <span>Upload a Photo</span>
               </button>
             </div>
 
             {cameraError && (
-              <div className="mt-3.5 p-2.5 bg-rose-950/60 border border-rose-800/60 rounded-xl text-[11px] text-rose-300 max-w-sm flex items-center gap-2 text-left">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <div className="relative mt-3.5 p-2.5 glass-tint-rose rounded-xl text-xs text-rose-700 max-w-sm flex items-center gap-2 text-left">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
                 <span>{cameraError}</span>
               </div>
             )}
@@ -196,28 +183,33 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
         {/* Viewfinder Target Overlays when camera is active */}
         {cameraActive && (
           <>
-            {/* Viewport Reticle Corners */}
-            <div className="absolute inset-8 sm:inset-12 pointer-events-none flex flex-col justify-between">
-              <div className="flex justify-between">
-                <div className="w-8 h-8 border-t-3 border-l-3 border-[#0077c8] rounded-tl-lg" />
-                <div className="w-8 h-8 border-t-3 border-r-3 border-[#0077c8] rounded-tr-lg" />
-              </div>
-              <div className="flex justify-between">
-                <div className="w-8 h-8 border-b-3 border-l-3 border-[#0077c8] rounded-bl-lg" />
-                <div className="w-8 h-8 border-b-3 border-r-3 border-[#0077c8] rounded-br-lg" />
+            {/* Vignette to draw focus toward the AR bounding box */}
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_55%_at_50%_48%,transparent_40%,rgba(2,6,23,0.55)_100%)]" />
+
+            {/* AR bounding box with glowing corner brackets */}
+            <div className="absolute inset-8 sm:inset-12 pointer-events-none">
+              <div className="relative w-full h-full rounded-2xl border border-[#ffa552]/25">
+                {/* Corner brackets */}
+                <div className="absolute -top-0.5 -left-0.5 w-8 h-8 border-t-[3px] border-l-[3px] border-[#ffa552] rounded-tl-xl animate-pulse-glow" />
+                <div className="absolute -top-0.5 -right-0.5 w-8 h-8 border-t-[3px] border-r-[3px] border-[#ffa552] rounded-tr-xl animate-pulse-glow" />
+                <div className="absolute -bottom-0.5 -left-0.5 w-8 h-8 border-b-[3px] border-l-[3px] border-[#ffa552] rounded-bl-xl animate-pulse-glow" />
+                <div className="absolute -bottom-0.5 -right-0.5 w-8 h-8 border-b-[3px] border-r-[3px] border-[#ffa552] rounded-br-xl animate-pulse-glow" />
+
+                {/* Scanning sweep line */}
+                <div className="absolute inset-x-0 top-0 bottom-0 overflow-hidden rounded-2xl">
+                  <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-[#ffa552] to-transparent shadow-[0_0_14px_3px_rgba(255,165,82,0.75)] animate-scan-sweep" />
+                </div>
               </div>
             </div>
 
-            {/* Laser scanning line animation */}
-            <div className="absolute inset-x-8 sm:inset-x-12 top-8 sm:top-12 bottom-8 sm:bottom-12 overflow-hidden pointer-events-none">
-              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#38bdf8] animate-bounce duration-1000" />
-            </div>
-
-            {/* Guidance pill */}
-            <div className="absolute top-4 inset-x-0 flex justify-center pointer-events-none">
-              <div className="bg-black/60 backdrop-blur-md text-white text-[11px] font-medium px-3 py-1 rounded-full border border-white/10 flex items-center gap-1.5 shadow-md">
+            {/* Guidance pill + scanning progress bar */}
+            <div className="absolute top-4 inset-x-0 flex flex-col items-center gap-2 pointer-events-none px-6">
+              <div className="cam-control text-[11px] font-medium px-3 py-1 rounded-full flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                 <span>Frame vehicle (front, 3/4 side, or badge)</span>
+              </div>
+              <div className="w-32 h-1 rounded-full bg-white/25 overflow-hidden">
+                <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#f37c1e] via-[#ffa552] to-[#f37c1e] animate-progress-sweep" />
               </div>
             </div>
 
@@ -226,7 +218,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               <button
                 type="button"
                 onClick={toggleCamera}
-                className="p-2 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 transition-transform active:scale-90"
+                className="p-2 rounded-full cam-control transition-transform active:scale-90"
                 title="Switch Camera"
               >
                 <SwitchCamera className="w-4 h-4" />
@@ -238,7 +230,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-3 rounded-full bg-white/20 hover:bg-white/30 text-white backdrop-blur-md transition-colors"
+                className="p-3 rounded-full cam-control transition-colors"
                 title="Upload Photo"
               >
                 <Upload className="w-5 h-5" />
@@ -249,9 +241,9 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                 type="button"
                 onClick={captureSnapshot}
                 disabled={isAnalyzing}
-                className="relative p-1 rounded-full bg-white/30 border-2 border-white backdrop-blur-sm transition-transform active:scale-90"
+                className="relative p-1 rounded-full bg-white/30 border-2 border-white backdrop-blur-sm transition-transform active:scale-90 glow-brand-sm"
               >
-                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#0077c8] to-[#0284c7] flex items-center justify-center text-white shadow-xl">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#f37c1e] to-[#e86f12] flex items-center justify-center text-white shadow-xl">
                   <Camera className="w-7 h-7" />
                 </div>
               </button>
@@ -259,7 +251,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => startCamera(facingMode)}
-                className="p-3 rounded-full bg-white/20 hover:bg-white/30 text-white backdrop-blur-md transition-colors"
+                className="p-3 rounded-full cam-control transition-colors"
                 title="Restart Camera"
               >
                 <RefreshCw className="w-5 h-5" />
@@ -270,20 +262,26 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
 
         {/* Loading / Analyzing Overlay */}
         {isAnalyzing && (
-          <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white z-20">
+          <div className="absolute inset-0 bg-white/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-neutral-900 z-20">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-[#f37c1e]/15 blur-[80px] pointer-events-none" />
+
             <div className="relative mb-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#0077c8]/20 border border-[#0077c8]/40 flex items-center justify-center">
-                <RefreshCw className="w-8 h-8 text-[#0077c8] animate-spin" />
+              <div className="w-16 h-16 rounded-2xl bg-white border border-[#fbd9bb] shadow-[0_10px_30px_-12px_rgba(243,124,30,0.5)] flex items-center justify-center">
+                <RefreshCw className="w-8 h-8 text-[#f37c1e] animate-spin" />
               </div>
-              <Sparkles className="w-5 h-5 text-amber-400 absolute -top-1 -right-1 animate-bounce" />
+              <Sparkles className="w-5 h-5 text-[#f37c1e] absolute -top-1 -right-1 animate-bounce" />
             </div>
 
-            <h4 className="text-base font-bold font-heading mb-1 text-white">
+            <h4 className="relative text-base font-bold font-heading mb-1 text-neutral-900">
               AI Analyzing Vehicle...
             </h4>
-            <div className="text-xs text-slate-300 space-y-1">
+            <div className="relative text-xs text-neutral-600 space-y-1 mb-4">
               <p className="animate-pulse">Inspecting body condition, paint luster & alloy wear...</p>
-              <p className="text-[11px] text-slate-400">Benchmarking Colombo market prices & SDB lease rates</p>
+              <p className="text-[11px] text-neutral-500">Benchmarking Colombo market prices & Sampath lease rates</p>
+            </div>
+
+            <div className="relative w-40 h-1 rounded-full bg-[#fde2c9] overflow-hidden">
+              <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#f37c1e] via-[#ffa552] to-[#f37c1e] animate-progress-sweep" />
             </div>
           </div>
         )}

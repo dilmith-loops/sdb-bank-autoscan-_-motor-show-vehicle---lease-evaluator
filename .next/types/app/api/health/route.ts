@@ -1,4 +1,4 @@
-// File: /Volumes/Dilmith Ext/Backup oct 23/sdb-bank-autoscan-_-motor-show-vehicle-&-lease-evaluator/app/api/health/route.ts
+// File: /Volumes/Dilmith Ext/sampath leasing/app/api/health/route.ts
 import * as entry from '../../../../../app/api/health/route.js'
 import type { NextRequest } from 'next/server.js'
 

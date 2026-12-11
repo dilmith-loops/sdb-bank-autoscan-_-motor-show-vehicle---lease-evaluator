@@ -3,10 +3,39 @@
 @layer base {
   html, body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f6f4f1;
+    color: #1c1917;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+    height: 100%;
   }
+
+  html {
+    background-color: #f6f4f1;
+  }
+
+  button, a {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* Safe-area aware spacing utilities for the app chrome (notches / home indicator) */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.app-min-h {
+  min-height: 100dvh;
 }
 
 .font-heading {
@@ -20,4 +49,223 @@
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sampath AutoScan — light "clean tech" design system               */
+/* Warm off-white canvas, white cards, Sampath orange accents.       */
+/* ---------------------------------------------------------------- */
+
+:root {
+  --brand-orange: #f37c1e;
+  --brand-orange-dark: #d4610c;
+  --brand-orange-light: #ffa552;
+  --ink: #1c1917;
+  --canvas: #f6f4f1;
+  --card-border: #ebe5de;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+  --shadow-raised: 0 1px 2px rgba(28, 25, 23, 0.05), 0 18px 44px -18px rgba(28, 25, 23, 0.22);
+}
+
+/* App shell: warm canvas with soft brand light */
+.app-shell-bg {
+  position: relative;
+  background: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 900px 520px at 90% -12%, rgba(243, 124, 30, 0.16), transparent 62%),
+    radial-gradient(ellipse 700px 480px at -12% 30%, rgba(255, 165, 82, 0.10), transparent 60%),
+    radial-gradient(ellipse 800px 500px at 50% 115%, rgba(243, 124, 30, 0.07), transparent 60%);
+}
+
+/* Faint technical grid overlay */
+.app-shell-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 25, 23, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, black 0%, transparent 70%);
+}
+
+/* Core card surfaces */
+.glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-raised);
+}
+
+.glass-tile {
+  background: #faf8f6;
+  border: 1px solid #efe9e3;
+}
+
+/* Tinted info surfaces */
+.glass-tint-brand {
+  background: linear-gradient(135deg, #fff4ea, #fffaf5);
+  border: 1px solid #fbd9bb;
+}
+
+.glass-tint-emerald {
+  background: linear-gradient(135deg, #ecfdf5, #f6fefb);
+  border: 1px solid #b7ebd3;
+}
+
+.glass-tint-amber {
+  background: linear-gradient(135deg, #fffbeb, #fffdf6);
+  border: 1px solid #fde3a0;
+}
+
+.glass-tint-rose {
+  background: linear-gradient(135deg, #fff1f2, #fff8f8);
+  border: 1px solid #fecdd3;
+}
+
+/* Brand glow shadows */
+.glow-brand {
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05), 0 20px 50px -20px rgba(243, 124, 30, 0.35);
+}
+
+.glow-brand-sm {
+  box-shadow: 0 6px 18px -6px rgba(243, 124, 30, 0.55);
+}
+
+/* Note: no `position` set here on purpose — this is only ever applied to
+   elements that already carry `fixed`/`sticky` from Tailwind (nav, header).
+   Setting `position: relative` here is unlayered CSS and would silently win
+   the cascade over Tailwind's layered `.fixed`/`.sticky`, breaking both. */
+.glow-border-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(243, 124, 30, 0.45), transparent);
+}
+
+/* Primary call-to-action */
+.btn-primary {
+  background: linear-gradient(135deg, #f58a2e 0%, #f37c1e 45%, #e2660b 100%);
+  color: #fff;
+  box-shadow: 0 8px 22px -8px rgba(243, 124, 30, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-primary:hover { filter: brightness(1.04); }
+
+/* Secondary (outlined) action */
+.btn-secondary {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+}
+.btn-secondary:hover { border-color: #fbd9bb; background: #fffaf5; }
+
+/* Dark frosted controls that sit on top of the live camera feed */
+.cam-control {
+  background: rgba(20, 16, 14, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* Viewfinder idle-state grid (light) */
+.viewfinder-grid {
+  background-image:
+    linear-gradient(rgba(243, 124, 30, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 124, 30, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 0%, transparent 75%);
+}
+
+/* AR scan reticle corner glow */
+.scan-corner {
+  filter: drop-shadow(0 0 6px rgba(243, 124, 30, 0.6));
+}
+
+/* Scanning sweep line animation (vertical sweep within viewfinder) */
+@keyframes scan-sweep {
+  0% { transform: translateY(-4%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(104%); opacity: 0; }
+}
+.animate-scan-sweep {
+  animation: scan-sweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Pulsing glow ring for corner brackets / focal elements */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 3px rgba(243, 124, 30, 0.35)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(243, 124, 30, 0.6)); }
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Indeterminate progress bar sweep, used under "Scanning..." labels */
+@keyframes progress-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.animate-progress-sweep {
+  animation: progress-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Slow ambient float for background glow orbs */
+@keyframes float-slow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-12px, 14px) scale(1.06); }
+}
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+/* Light, on-brand range sliders */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ece6df;
+  outline: none;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #f37c1e;
+  box-shadow: 0 4px 12px -4px rgba(243, 124, 30, 0.6);
+  cursor: pointer;
+}
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #f37c1e;
+  cursor: pointer;
+}
+input[type='range']::-moz-range-progress {
+  background: #f37c1e;
+  height: 6px;
+  border-radius: 9999px;
 }

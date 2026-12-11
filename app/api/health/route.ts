@@ -10,7 +10,7 @@ export function GET() {
 
   return NextResponse.json({
     status: 'ok',
-    service: 'SDB Bank AutoScan Backend',
+    service: 'Sampath Bank AutoScan Backend',
     timestamp: new Date().toISOString(),
     geminiConfigured: isConfigured,
     keyPrefix: isConfigured && key ? key.substring(0, 6) + '...' : 'none',

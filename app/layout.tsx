@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '../src/index.css';
 
-const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '/sdb';
+const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '/sampath';
 const basePath =
   rawBasePath === '' || rawBasePath === '/'
     ? ''
@@ -10,21 +10,29 @@ const basePath =
         ''
       );
 
-const title = 'SDB Bank AutoScan | Motor Show Vehicle & Lease Evaluator';
+const title = 'Sampath Bank AutoScan | Motor Show Vehicle & Lease Evaluator';
 const description =
-  'Scan any vehicle at the Motor Show to verify specs, condition, Sri Lankan market price, and calculate personalized SDB Bank leasing installments.';
+  'Scan any vehicle at the Motor Show to verify specs, condition, Sri Lankan market price, and calculate personalized Sampath Bank leasing installments.';
 
 export const metadata: Metadata = {
   title,
   description,
+  manifest: `${basePath}/manifest.webmanifest`,
   icons: {
     icon: [
-      { url: `${basePath}/sdb-favicon.png`, type: 'image/png' },
+      { url: `${basePath}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+      { url: `${basePath}/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
       { url: `${basePath}/favicon.ico`, sizes: 'any' },
     ],
-    apple: `${basePath}/sdb-favicon.png`,
-    shortcut: `${basePath}/sdb-favicon.png`,
+    apple: `${basePath}/icons/icon-180.png`,
+    shortcut: `${basePath}/sampath-favicon.png`,
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Sampath AutoScan',
+  },
+  formatDetection: { telephone: false },
   openGraph: { title, description, type: 'website' },
   twitter: { card: 'summary_large_image' },
 };
@@ -32,16 +40,22 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0072BC',
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: '#f6f4f1',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="icon" type="image/png" href={`${basePath}/sdb-favicon.png`} />
-        <link rel="apple-touch-icon" href={`${basePath}/sdb-favicon.png`} />
+        <link rel="icon" type="image/png" href={`${basePath}/icons/icon-192.png`} />
+        <link rel="apple-touch-icon" href={`${basePath}/icons/icon-180.png`} />
         <link rel="shortcut icon" href={`${basePath}/favicon.ico`} />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

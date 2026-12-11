@@ -45,10 +45,10 @@ export const SALARY_RANGES: SalaryRange[] = [
   },
 ];
 
-export const SDB_MOTOR_SHOW_CONFIG = {
+export const SAMPATH_MOTOR_SHOW_CONFIG = {
   eventName: 'Colombo International Motor Show 2025 / 2026',
   venue: 'BMICH, Colombo 07',
-  pavilionBooth: 'Booth A-04 (SDB Bank Financial Hub)',
+  pavilionBooth: 'Booth A-04 (Sampath Bank Financial Hub)',
   promoInterestRate: 13.25, // Promotional Motor Show special p.a.
   standardInterestRate: 15.5,
   hotline: '+94 11 541 1411',

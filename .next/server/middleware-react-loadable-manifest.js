@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST='{"app/page.tsx -> ../src/App":{"id":2813,"files":["static/chunks/946.2a4162e852a91eb1.js","static/chunks/813.b2ad5d32d3e6f14b.js"]}}';
+self.__REACT_LOADABLE_MANIFEST='{"app/page.tsx -> ../src/App":{"id":5150,"files":["static/chunks/734.c01dbdd73df001df.js","static/chunks/150.991c9855f24fdf95.js"]}}';

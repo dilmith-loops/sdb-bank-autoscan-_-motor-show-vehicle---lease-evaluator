@@ -4,7 +4,7 @@ deployment:
     # Ensure Node 20 is on PATH for any subprocesses
     - export PATH=/opt/alt/alt-nodejs20/root/usr/bin:$PATH
     # Deployment destination path for the Node.js application
-    - export DEPLOYPATH=/home/${USER:-slmalzxh}/uat.loopsintegrated.co/sdb
+    - export DEPLOYPATH=/home/${USER:-slmalzxh}/uat.loopsintegrated.co/sampath
     - /bin/mkdir -p $DEPLOYPATH
     # Copy all application files to deployment path
     - /bin/cp -R * $DEPLOYPATH
@@ -13,9 +13,9 @@ deployment:
     - /bin/cp -f .env $DEPLOYPATH 2>/dev/null || true
     # Copy production .next build directory
     - /bin/cp -R .next $DEPLOYPATH 2>/dev/null || true
-    # Ensure parent domain .htaccess routes /sdb to Passenger
+    # Ensure parent domain .htaccess routes /sampath to Passenger
     - export PARENTPATH=/home/${USER:-slmalzxh}/uat.loopsintegrated.co
-    - grep -q "PassengerBaseURI.*sdb" $PARENTPATH/.htaccess 2>/dev/null || /bin/cat .htaccess >> $PARENTPATH/.htaccess 2>/dev/null || true
+    - grep -q "PassengerBaseURI.*sampath" $PARENTPATH/.htaccess 2>/dev/null || /bin/cat .htaccess >> $PARENTPATH/.htaccess 2>/dev/null || true
     - /bin/mkdir -p $DEPLOYPATH/tmp
     # Trigger CloudLinux Phusion Passenger restart
     - /bin/touch $DEPLOYPATH/tmp/restart.txt

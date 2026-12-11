@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence, useDragControls } from 'motion/react';
 import { UserProfile, SalaryRange } from '../types';
-import { SALARY_RANGES, SDB_MOTOR_SHOW_CONFIG } from '../data/salaryRanges';
+import { SALARY_RANGES, SAMPATH_MOTOR_SHOW_CONFIG } from '../data/salaryRanges';
 import { formatLKR } from '../utils/leasingCalculator';
-import { SDBLogo } from './SDBLogo';
+import { SampathLogo } from './SampathLogo';
 import {
   X,
   User,
@@ -34,7 +35,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onSaveProfile,
   onLogout,
 }) => {
-  if (!isOpen) return null;
+  const dragControls = useDragControls();
 
   const [step, setStep] = useState<'basic' | 'financial'>(
     currentProfile && currentProfile.name ? 'financial' : 'basic'
@@ -92,131 +93,176 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const maxRecommended = Math.round(selectedSalaryRange.typicalNetIncomeLKR * 0.40);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6">
-        {/* Header pattern */}
-        <div className="bg-gradient-to-br from-[#005288] via-[#0077c8] to-[#0284c7] p-5 text-white relative">
-          {onLogout && currentProfile && !currentProfile.isGuest && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onLogout();
-              }}
-              className="absolute top-4 right-14 flex items-center gap-1 text-[11px] font-semibold bg-white/20 hover:bg-rose-500 hover:text-white text-white px-2.5 py-1 rounded-full transition-colors"
-              title="Log out and return to onboarding"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Log Out</span>
-            </button>
-          )}
-
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/35 backdrop-blur-sm"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            drag="y"
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 120 || info.velocity.y > 600) onClose();
+            }}
+            className="relative w-full max-w-lg glass-strong glow-brand rounded-t-3xl overflow-hidden max-h-[90vh] flex flex-col safe-bottom"
           >
-            <X className="w-5 h-5" />
-          </button>
-
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-extrabold uppercase tracking-wide">
-              Motor Show 2025/2026 Special
-            </span>
-          </div>
-
-          <h2 className="text-xl font-bold font-heading">
-            {step === 'basic' ? 'Welcome to SDB Bank AutoScan' : 'Your Vehicle & Financial Profile'}
-          </h2>
-          <p className="text-xs text-blue-100 mt-1">
-            {step === 'basic'
-              ? 'Enter basic details to personalize your vehicle valuation & leasing rates.'
-              : 'Configure your budget & preferences for real-time lease affordability checks.'}
-          </p>
-
-          {/* Stepper indicators */}
-          <div className="flex items-center gap-2 mt-4">
+            {/* Drag handle: dedicated grab area for swipe-to-dismiss, doesn't cover the header's buttons */}
             <div
-              onClick={() => setStep('basic')}
-              className={`flex-1 h-1.5 rounded-full cursor-pointer transition-all ${
-                step === 'basic' ? 'bg-amber-300' : 'bg-white/60'
-              }`}
-            />
-            <div
-              onClick={() => {
-                if (name && phone) setStep('financial');
-              }}
-              className={`flex-1 h-1.5 rounded-full cursor-pointer transition-all ${
-                step === 'financial' ? 'bg-amber-300' : 'bg-white/30'
-              }`}
-            />
-          </div>
-        </div>
+              onPointerDown={(e) => dragControls.start(e)}
+              className="flex justify-center pt-2.5 pb-1.5 shrink-0 cursor-grab active:cursor-grabbing touch-none"
+            >
+              <div className="w-10 h-1.5 rounded-full bg-neutral-300" />
+            </div>
 
-        {/* Content Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+            {/* Header */}
+            <div className="relative px-5 pb-5 pt-1 text-neutral-900 shrink-0 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-b from-[#fff1e4] to-transparent pointer-events-none" />
+              <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[#fff1e4] blur-3xl pointer-events-none" />
+
+              <div className="relative flex items-start justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-neutral-900 text-[10px] font-extrabold uppercase tracking-wide">
+                  Motor Show 2025/2026 Special
+                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {onLogout && currentProfile && !currentProfile.isGuest && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onLogout();
+                      }}
+                      className="flex items-center gap-1 text-[11px] font-semibold bg-neutral-900/[0.05] hover:bg-rose-500 hover:text-white text-neutral-800 px-2.5 py-1 rounded-full transition-colors"
+                      title="Log out and return to onboarding"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Log Out</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={onClose}
+                    className="p-1.5 rounded-full bg-neutral-900/[0.05] hover:bg-neutral-900/10 text-neutral-800 transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              <h2 className="relative text-xl font-bold font-heading mt-3 text-neutral-900">
+                {step === 'basic' ? 'Welcome to Sampath Bank AutoScan' : 'Your Vehicle & Financial Profile'}
+              </h2>
+              <p className="relative text-xs text-orange-800/80 mt-1">
+                {step === 'basic'
+                  ? 'For personalized vehicle valuation & leasing rates.'
+                  : 'For real-time lease affordability checks.'}
+              </p>
+
+              {/* Stepper indicators — generous padded tap target around a thin visual bar */}
+              <div className="relative flex items-center gap-2 mt-4 -mx-2">
+                <button
+                  type="button"
+                  onClick={() => setStep('basic')}
+                  className="flex-1 py-2 px-2"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all ${
+                      step === 'basic' ? 'bg-[#f37c1e]' : 'bg-neutral-200'
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep('financial')}
+                  className="flex-1 py-2 px-2"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all ${
+                      step === 'financial' ? 'bg-[#f37c1e]' : 'bg-neutral-200'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Content Form */}
+            <form onSubmit={handleSubmit} className="p-5 pt-4 space-y-4 overflow-y-auto flex-1 min-h-0 text-neutral-800">
           {step === 'basic' ? (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Full Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-neutral-600 mb-1">
+                  Full Name <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                  <User className="absolute left-3 top-2.5 w-4 h-4 text-neutral-500" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Kasun Jayawardena"
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0077c8]/30 focus:border-[#0077c8]"
+                    className="w-full pl-9 pr-3 py-2 text-sm glass-tile text-neutral-900 placeholder-neutral-400 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#f37c1e]/25 focus:border-[#f7b27a]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Mobile Phone Number <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-neutral-600 mb-1">
+                  Mobile Phone Number <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                  <Phone className="absolute left-3 top-2.5 w-4 h-4 text-neutral-500" />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. 077 123 4567"
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0077c8]/30 focus:border-[#0077c8]"
+                    className="w-full pl-9 pr-3 py-2 text-sm glass-tile text-neutral-900 placeholder-neutral-400 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#f37c1e]/25 focus:border-[#f7b27a]"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Used for SDB Motor Show Pre-Approval SMS token.
+                <p className="text-[11px] text-neutral-500 mt-1">
+                  Used for Sampath Motor Show Pre-Approval SMS token.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-600 mb-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3 top-2.5 w-4 h-4 text-neutral-500" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="e.g. kasun@example.com"
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0077c8]/30 focus:border-[#0077c8]"
+                    className="w-full pl-9 pr-3 py-2 text-sm glass-tile text-neutral-900 placeholder-neutral-400 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#f37c1e]/25 focus:border-[#f7b27a]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-600 mb-1">
                   City / District in Sri Lanka
                 </label>
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0077c8]/30 focus:border-[#0077c8]"
+                  className="w-full px-3 py-2 text-sm glass-tile text-neutral-900 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#f37c1e]/25 focus:border-[#f7b27a] [&>option]:bg-white"
                 >
                   <option value="Colombo">Colombo (Western Province)</option>
                   <option value="Gampaha">Gampaha</option>
@@ -233,7 +279,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
 
               {/* Guest Scan notice */}
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+              <div className="p-3 glass-tint-amber rounded-xl text-xs text-amber-800 flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold">Guest Mode Available:</span> You can scan vehicles right now without financial details. Providing your salary profile unlocks personalized lease approvals!
@@ -244,7 +290,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="text-xs text-slate-500 hover:text-slate-700 px-3 py-2 font-medium"
+                  className="text-xs text-neutral-500 hover:text-neutral-900 px-3 py-2 font-medium"
                 >
                   Continue as Guest
                 </button>
@@ -260,7 +306,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     }
                     setStep('financial');
                   }}
-                  className="ml-auto flex items-center gap-2 bg-[#0077c8] hover:bg-[#005f9e] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-colors"
+                  className="ml-auto flex items-center gap-2 bg-gradient-to-r from-[#f37c1e] to-[#e86f12] hover:from-[#d4610c] hover:to-[#f37c1e] text-white text-xs font-semibold px-4 py-2.5 rounded-xl glow-brand-sm transition-colors"
                 >
                   <span>Next: Financial & Vehicle Needs</span>
                   <ArrowRight className="w-4 h-4" />
@@ -271,14 +317,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <>
               {/* Step 2: Financial and Vehicle preferences */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <Coins className="w-3.5 h-3.5 text-[#0077c8]" />
-                    Monthly Net Salary / Income Range
-                  </label>
-                  <span className="text-[10px] text-slate-500">Central Bank DBR guide</span>
-                </div>
-                <div className="grid grid-cols-1 gap-2">
+                <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5 mb-1.5">
+                  <Coins className="w-3.5 h-3.5 text-[#e2660b]" />
+                  Monthly Net Salary / Income Range
+                </label>
+                <div className="grid grid-cols-1 gap-1.5">
                   {SALARY_RANGES.map((range) => {
                     const isSelected = selectedSalaryRange.id === range.id;
                     return (
@@ -286,46 +329,44 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         key={range.id}
                         type="button"
                         onClick={() => setSelectedSalaryRange(range)}
-                        className={`text-left p-2.5 rounded-xl border transition-all flex items-center justify-between text-xs ${
+                        className={`text-left px-3 py-2 rounded-xl transition-all flex items-center justify-between text-xs ${
                           isSelected
-                            ? 'bg-blue-50/90 border-[#0077c8] text-[#005f9e] font-semibold ring-1 ring-[#0077c8]'
-                            : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100'
+                            ? 'glass-tint-brand text-[#e2660b] font-semibold'
+                            : 'glass-tile text-neutral-600 hover:bg-neutral-900/[0.05]'
                         }`}
                       >
-                        <div>
-                          <div>{range.label}</div>
-                          <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                            Max CBSL 40% Lease Cap: ~{formatLKR(Math.round(range.typicalNetIncomeLKR * 0.40))} / mo
-                          </div>
-                        </div>
-                        {isSelected && <Check className="w-4 h-4 text-[#0077c8] shrink-0" />}
+                        <span>{range.label}</span>
+                        {isSelected && <Check className="w-4 h-4 text-[#e2660b] shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
+                <p className="text-[10px] text-neutral-500 mt-1.5">
+                  Max CBSL 40% lease cap for this range: ~{formatLKR(maxRecommended)} / mo
+                </p>
               </div>
 
               {/* Family Size */}
               <div>
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#0077c8]" />
+                <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5 mb-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#e2660b]" />
                   Family Size
                 </label>
                 <div className="grid grid-cols-4 gap-2 text-xs">
                   {[
-                    { count: 1, label: 'Single / 1' },
-                    { count: 2, label: 'Couple (2)' },
-                    { count: 4, label: 'Family (3-4)' },
-                    { count: 6, label: 'Large (5+)' },
+                    { count: 1, label: 'Single' },
+                    { count: 2, label: 'Couple' },
+                    { count: 4, label: 'Family' },
+                    { count: 6, label: 'Large' },
                   ].map((item) => (
                     <button
                       key={item.count}
                       type="button"
                       onClick={() => setFamilySize(item.count)}
-                      className={`p-2 rounded-xl border text-center font-medium transition-all ${
+                      className={`p-2 rounded-xl text-center font-medium whitespace-nowrap transition-all ${
                         familySize === item.count
-                          ? 'bg-[#0077c8] text-white border-[#0077c8]'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#f37c1e] text-white glow-brand-sm'
+                          : 'glass-tile text-neutral-600 hover:bg-neutral-900/[0.05]'
                       }`}
                     >
                       {item.label}
@@ -336,54 +377,57 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               {/* Fuel Efficiency Preference */}
               <div>
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1.5">
+                <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5 mb-1.5">
                   <Fuel className="w-3.5 h-3.5 text-emerald-600" />
                   Fuel Efficiency Priority
                 </label>
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   {[
-                    { id: 'HIGH', label: 'High Priority (>18 km/l or EV)' },
-                    { id: 'MEDIUM', label: 'Balanced (12-16 km/l)' },
-                    { id: 'ANY', label: 'Performance / Any' },
+                    { id: 'HIGH', label: 'High' },
+                    { id: 'MEDIUM', label: 'Balanced' },
+                    { id: 'ANY', label: 'Any' },
                   ].map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => setFuelPriority(p.id as any)}
-                      className={`p-2 rounded-xl border text-center font-medium transition-all ${
+                      className={`p-2 rounded-xl text-center font-medium whitespace-nowrap transition-all ${
                         fuelPriority === p.id
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.4)]'
+                          : 'glass-tile text-neutral-600 hover:bg-neutral-900/[0.05]'
                       }`}
                     >
                       {p.label}
                     </button>
                   ))}
                 </div>
+                <p className="text-[10px] text-neutral-500 mt-1.5">
+                  High: 18+ km/l or EV · Balanced: 12–16 km/l
+                </p>
               </div>
 
               {/* Preferred Fuel Type */}
               <div>
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1.5">
-                  <Car className="w-3.5 h-3.5 text-[#0077c8]" />
+                <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5 mb-1.5">
+                  <Car className="w-3.5 h-3.5 text-[#e2660b]" />
                   Preferred Powertrain
                 </label>
                 <div className="flex flex-wrap gap-1.5 text-xs">
                   {[
-                    { id: 'ANY', label: 'Any Fuel' },
-                    { id: 'HYBRID', label: 'Hybrid (Vezel/Aqua/Stingray)' },
-                    { id: 'EV', label: '100% Electric (BYD/Leaf)' },
+                    { id: 'ANY', label: 'Any' },
+                    { id: 'HYBRID', label: 'Hybrid' },
+                    { id: 'EV', label: 'Electric' },
                     { id: 'PETROL', label: 'Petrol' },
-                    { id: 'DIESEL', label: 'Diesel (SUV/Van)' },
+                    { id: 'DIESEL', label: 'Diesel' },
                   ].map((f) => (
                     <button
                       key={f.id}
                       type="button"
                       onClick={() => setPreferredFuelType(f.id as any)}
-                      className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                         preferredFuelType === f.id
-                          ? 'bg-blue-900 text-white border-blue-900'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#f37c1e] text-white glow-brand-sm'
+                          : 'glass-tile text-neutral-600 hover:bg-neutral-900/[0.05]'
                       }`}
                     >
                       {f.label}
@@ -394,24 +438,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               {/* Safety Rating Priority */}
               <div>
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5 mb-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#e2660b]" />
                   Safety Rating Expectation
                 </label>
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   {[
-                    { id: '5_STAR', label: '5-Star NCAP (Top Tier)' },
-                    { id: '4_STAR_PLUS', label: '4-Star+ Certified' },
-                    { id: 'STANDARD', label: 'Standard Dual Airbags' },
+                    { id: '5_STAR', label: '5-Star NCAP' },
+                    { id: '4_STAR_PLUS', label: '4-Star+' },
+                    { id: 'STANDARD', label: 'Standard' },
                   ].map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setSafetyPriority(s.id as any)}
-                      className={`p-2 rounded-xl border text-center font-medium transition-all ${
+                      className={`p-2 rounded-xl text-center font-medium transition-all ${
                         safetyPriority === s.id
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#f37c1e] text-white glow-brand-sm'
+                          : 'glass-tile text-neutral-600 hover:bg-neutral-900/[0.05]'
                       }`}
                     >
                       {s.label}
@@ -421,12 +465,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
 
               {/* Target Monthly Installment Slider */}
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div className="glass-tint-brand p-3.5 rounded-xl">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-slate-800">
+                  <label className="text-xs font-bold text-neutral-900">
                     Comfortable Monthly Installment Target
                   </label>
-                  <span className="text-sm font-extrabold text-[#0077c8]">
+                  <span className="text-sm font-extrabold text-[#e2660b]">
                     {formatLKR(targetInstallment)} / mo
                   </span>
                 </div>
@@ -437,17 +481,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   step="5000"
                   value={targetInstallment}
                   onChange={(e) => setTargetInstallment(Number(e.target.value))}
-                  className="w-full accent-[#0077c8] cursor-pointer"
+                  style={{ background: `linear-gradient(to right, #f37c1e ${((targetInstallment - 30000) / (350000 - 30000)) * 100}%, #ece6df ${((targetInstallment - 30000) / (350000 - 30000)) * 100}%)` }}
+                  className="w-full accent-[#f37c1e] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex justify-between text-[10px] text-neutral-500 mt-1">
                   <span>Rs. 30k</span>
                   <span>Rs. 100k</span>
                   <span>Rs. 200k</span>
                   <span>Rs. 350k+</span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-2">
-                  Based on your salary bracket, SDB recommends staying under{' '}
-                  <strong className="text-slate-700">{formatLKR(maxRecommended)}</strong> to maintain comfortable living expenses.
+                <p className="text-[11px] text-neutral-500 mt-2">
+                  Based on your salary bracket, Sampath recommends staying under{' '}
+                  <strong className="text-neutral-800">{formatLKR(maxRecommended)}</strong> to maintain comfortable living expenses.
                 </p>
               </div>
 
@@ -456,14 +501,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep('basic')}
-                  className="text-xs text-slate-500 hover:text-slate-800 font-medium px-2 py-1"
+                  className="text-xs text-neutral-500 hover:text-neutral-900 font-medium px-2 py-1"
                 >
                   Back
                 </button>
 
                 <button
                   type="submit"
-                  className="flex-1 flex items-center justify-center gap-2 bg-[#0077c8] hover:bg-[#005f9e] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-md transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#f37c1e] to-[#e86f12] hover:from-[#d4610c] hover:to-[#f37c1e] text-white text-xs font-bold py-2.5 px-4 rounded-xl glow-brand-sm transition-colors"
                 >
                   <Check className="w-4 h-4" />
                   <span>Save Profile & Calculate Live Leases</span>
@@ -472,7 +517,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </>
           )}
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
