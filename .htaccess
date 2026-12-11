@@ -1,12 +1,15 @@
-# Disable directory listing so files are never exposed to the public
-Options -Indexes
-DirectoryIndex index.html
+# Sampath AutoScan — Laravel app hosted in a sub-folder (e.g. /sampath) on cPanel.
+# Every request is served from public/, so nothing outside it (.env, vendor,
+# storage, source code) is ever reachable from the web.
 
-# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
-PassengerEnabled on
-PassengerAppRoot "/home/slmalzxh/uat.loopsintegrated.co/sampath"
-PassengerBaseURI "/sampath"
-PassengerNodejs "/opt/alt/alt-nodejs20/root/usr/bin/node"
-PassengerAppType node
-PassengerStartupFile server.js
-# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+# Fallback if mod_rewrite is unavailable: refuse sensitive files outright.
+<FilesMatch "^(\.env.*|composer\.(json|lock)|package(-lock)?\.json|artisan|\.git.*)$">
+    Require all denied
+</FilesMatch>

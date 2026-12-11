@@ -1,22 +1,36 @@
-node_modules/
-build/
-dist/
-coverage/
-.DS_Store
-*.log
+# Dependencies (installed by composer / npm)
+/vendor
+/node_modules
+
+# Environment & secrets — never commit
 .env
-.env.*
-.env*.local
-!.env.example
-.next/cache/
-.next/dev/
-.next/diagnostics/
-.next/trace*
-next-env.d.ts
-*.tsbuildinfo
+.env.backup
+.env.production
 *.pem
 *.key
+/auth.json
+/storage/*.key
 
+# Laravel runtime files
+/public/hot
+/public/storage
+/storage/pail
+.phpunit.result.cache
+/.phpunit.cache
+
+# Compiled frontend (public/build) IS committed on purpose: the cPanel server
+# has no Node.js, so it serves the assets built locally with `npm run build`.
 
 # Deployment archives (build locally, never commit)
 *.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
+/.idea
+/.vscode
+/.fleet
+/.zed
+/.phpunit.result.cache

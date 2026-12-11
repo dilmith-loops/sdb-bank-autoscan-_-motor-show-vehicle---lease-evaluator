@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"app/page.tsx -> ../src/App":{"id":5150,"files":["static/chunks/734.c01dbdd73df001df.js","static/chunks/150.991c9855f24fdf95.js"]}}';
